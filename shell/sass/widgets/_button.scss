@@ -1,0 +1,36 @@
+// Generic buttons used across dialogs/modals
+.button {
+  border-radius: 8px;
+  padding: 8px 16px;
+  background-color: $hover_bg;
+  color: $fg_color;
+  border: 1px solid $border_color;
+  transition-duration: 150ms;
+
+  &:hover {
+    background-color: $active_bg;
+  }
+
+  &:active {
+    background-color: $accent_color;
+    color: #ffffff;
+  }
+
+  &:insensitive {
+    color: $insensitive_fg;
+  }
+
+  &.default {
+    background-color: $accent_color;
+    color: #ffffff;
+    border-color: $accent_color;
+
+    &:hover {
+      background-color: lighten($accent_color, 5%);
+    }
+  }
+}
+
+.modal-dialog-linked-button {
+  border-radius: 0;
+}

@@ -1,0 +1,11 @@
+// Default standalone entry point (dark, Blue accent) — useful for editor
+// tooling/manual `sassc` runs. shell/build.sh generates its own per-variant
+// wrapper instead of using this file directly, since libsass/sassc doesn't
+// allow @import inside @if blocks (so mode can't be a runtime switch here).
+@import "accents";
+@import "colors-dark";
+
+$accent-name: "Blue";
+$accent_color: map-get($accents, $accent-name);
+
+@import "common";

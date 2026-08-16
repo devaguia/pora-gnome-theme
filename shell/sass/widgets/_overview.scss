@@ -1,0 +1,46 @@
+// Activities overview
+#overview {
+  spacing: 24px;
+}
+
+.overview-controls {
+  spacing: 16px;
+  padding-bottom: 16px;
+}
+
+.workspace-background {
+  border-radius: 12px;
+  background-color: $overview_bg;
+}
+
+.search-entry {
+  width: 320px;
+  border-radius: 999px;
+  background-color: $view_bg;
+  color: $view_fg;
+  border: 1px solid $border_color;
+  padding: 8px 12px;
+
+  &:focus {
+    border-color: $accent_color;
+    box-shadow: 0 0 0 2px transparentize($accent_color, 0.6);
+  }
+
+  StIcon {
+    icon-size: 16px;
+  }
+}
+
+.workspace-thumbnails {
+  spacing: 8px;
+  padding: 8px;
+}
+
+.workspace-thumbnail-indicator {
+  border: 2px solid $accent_color;
+  border-radius: 8px;
+}
+
+.search-section-content {
+  spacing: 8px;
+}

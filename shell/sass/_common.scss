@@ -1,0 +1,19 @@
+// Imports all widget partials. Requires $bg_color/$fg_color/etc. (from a
+// _colors-*.scss) and $accent_color to already be defined by the caller.
+@import "widgets/panel";
+@import "widgets/overview";
+@import "widgets/dash";
+@import "widgets/calendar";
+@import "widgets/osd";
+@import "widgets/switcher";
+@import "widgets/button";
+@import "widgets/checkbox";
+@import "widgets/menu";
+@import "widgets/notifications";
+@import "widgets/lockscreen";
+@import "widgets/misc";
+
+stage {
+  font-family: "Cantarell", sans-serif;
+  color: $fg_color;
+}

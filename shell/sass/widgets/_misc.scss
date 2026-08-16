@@ -1,0 +1,38 @@
+// Small shared bits: scrollbars, tooltips, sliders, spinners
+StScrollBar {
+  StBin#trough {
+    background-color: $border_color;
+  }
+
+  StBin#vhandle,
+  StBin#hhandle {
+    background-color: $insensitive_fg;
+    border-radius: 999px;
+  }
+}
+
+.tooltip {
+  .tooltip-label {
+    background-color: $osd_bg;
+    color: $osd_fg;
+    border-radius: 6px;
+    padding: 6px 10px;
+  }
+}
+
+.slider {
+  height: 4px;
+  border-radius: 2px;
+  background-color: $border_color;
+
+  .slider-handle {
+    background-color: $accent_color;
+    border-radius: 999px;
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.spinner {
+  color: $accent_color;
+}

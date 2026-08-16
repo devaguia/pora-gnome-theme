@@ -1,0 +1,41 @@
+// Notification banners and the notification list in the calendar popup
+.notification-banner,
+.notification {
+  background-color: $osd_bg;
+  color: $osd_fg;
+  border-radius: 12px;
+  border: 1px solid $border_color;
+  box-shadow: 0 4px 16px $shadow_color;
+  padding: 12px;
+  spacing: 8px;
+  width: 360px;
+
+  .notification-icon {
+    icon-size: 32px;
+  }
+
+  .notification-title {
+    font-weight: bold;
+    color: $fg_color;
+  }
+
+  .notification-body {
+    color: $insensitive_fg;
+  }
+
+  .notification-button {
+    border-radius: 8px;
+    background-color: $hover_bg;
+
+    &:hover {
+      background-color: $active_bg;
+    }
+  }
+}
+
+.summary-source-counter {
+  background-color: $accent_color;
+  color: #ffffff;
+  border-radius: 999px;
+  font-size: 0.7em;
+}

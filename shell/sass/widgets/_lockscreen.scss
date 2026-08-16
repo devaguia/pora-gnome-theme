@@ -1,0 +1,37 @@
+// Lock screen / login screen (GDM)
+#lockDialogGroup {
+  background-color: $bg_color;
+}
+
+.login-dialog,
+.unlock-dialog {
+  .login-dialog-prompt-entry,
+  .login-dialog-user-list-item {
+    border-radius: 8px;
+    background-color: $view_bg;
+    color: $view_fg;
+    border: 1px solid $border_color;
+
+    &:focus {
+      border-color: $accent_color;
+    }
+  }
+
+  .login-dialog-button-box {
+    spacing: 8px;
+  }
+}
+
+.clock-display {
+  spacing: 12px;
+
+  .clock {
+    font-size: 4.5em;
+    font-weight: 200;
+    color: $fg_color;
+  }
+
+  .clock-subtitle {
+    color: $insensitive_fg;
+  }
+}

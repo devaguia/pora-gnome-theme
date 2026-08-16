@@ -1,0 +1,33 @@
+// Alt-Tab window/app switcher
+.switcher-popup {
+  spacing: 24px;
+}
+
+.switcher-list {
+  background-color: $osd_bg;
+  border-radius: 16px;
+  border: 1px solid $border_color;
+  box-shadow: 0 4px 16px $shadow_color;
+  padding: 12px;
+}
+
+.switcher-list-item-container {
+  spacing: 8px;
+}
+
+.item-box {
+  border-radius: 12px;
+  padding: 8px;
+
+  &:outlined {
+    border: 2px solid $accent_color;
+  }
+
+  &:selected {
+    background-color: $hover_bg;
+  }
+}
+
+.thumbnail-box {
+  border-radius: 8px;
+}

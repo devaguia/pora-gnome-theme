@@ -1,0 +1,11 @@
+s/#a4caee/#f66151/g
+s/#73abea/#ed333b/g
+s/#428ce6/#e01b24/g
+s/#225590/#c01c28/g
+s/#2d68ae/#a51d2d/g
+s/#99c1f1/#f66151/g
+s/#62a0ea/#ed333b/g
+s/#3584e4/#e01b24/g
+s/#1c71d8/#c01c28/g
+s/#1a5fb4/#a51d2d/g
+s/#438de6/#c01c28/g

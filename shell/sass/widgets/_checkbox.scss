@@ -1,0 +1,33 @@
+// Checkboxes and toggle switches (quick settings, dialogs)
+.check-box StBin {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  border: 2px solid $border_color;
+  background-color: $view_bg;
+}
+
+.check-box:checked StBin {
+  background-color: $accent_color;
+  border-color: $accent_color;
+}
+
+// Quick Settings toggle switches
+.toggle-switch {
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  background-color: $border_color;
+
+  .toggle-switch-handle {
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    background-color: $view_bg;
+    box-shadow: 0 1px 2px $shadow_color;
+  }
+
+  &:checked {
+    background-color: $accent_color;
+  }
+}
