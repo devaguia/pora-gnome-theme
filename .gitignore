@@ -1,4 +1,6 @@
 /shell/build/
 /icons/build/
 *.gresource
+*.shell-extension.zip
+/extension/schemas/gschemas.compiled
 .claude/

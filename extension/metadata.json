@@ -1,0 +1,8 @@
+{
+  "uuid": "pora-menu-blur@aguia.dev",
+  "name": "Porã Menu Blur",
+  "description": "Adds real background blur to GNOME Shell's top-bar dropdown menus (quick settings, calendar/notifications, and other popup menus). Companion to the Porã theme, covering the one area Blur my Shell's packaged release doesn't reach. Built on blur-my-shell's own popup-blur component (GPLv3, vendored — see NOTICE.md).",
+  "shell-version": ["50"],
+  "url": "https://github.com/devaguia/pora-gnome-theme",
+  "settings-schema": "org.gnome.shell.extensions.pora-menu-blur"
+}

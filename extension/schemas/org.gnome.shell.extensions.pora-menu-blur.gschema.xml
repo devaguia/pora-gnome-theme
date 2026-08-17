@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Adapted from blur-my-shell's org.gnome.shell.extensions.blur-my-shell.popup
+  sub-schema (GPLv3, https://github.com/aunetx/blur-my-shell) — same key
+  names/defaults, renamed schema id/path so this doesn't collide with a real
+  Blur my Shell install. "static-blur" and "pipeline" are dropped: Porã's
+  popup component always uses dynamic native blur (see blur_surface.js).
+  override-background defaults to false since shell/overrides.scss already
+  styles .popup-menu-content's background — this extension only adds blur.
+-->
+<schemalist>
+    <schema id="org.gnome.shell.extensions.pora-menu-blur"
+        path="/org/gnome/shell/extensions/pora-menu-blur/">
+        <key type="b" name="debug">
+            <default>false</default>
+            <summary>Boolean, whether to log debug messages</summary>
+        </key>
+        <key type="i" name="hacks-level">
+            <default>1</default>
+            <summary>Level of hacks to use (from 0 to 2). blur_surface.js only connects repaint-on-paint tracking when this is 1 — needed so the blur stays in sync when a target repaints (e.g. a hover highlight), instead of occasionally showing stale/black content.</summary>
+        </key>
+        <!-- PIPELINES — verbatim default from upstream's own gschema: the
+             two built-in pipelines conveniences/pipeline.js expects to
+             exist ("pipeline_default" for overview; "pipeline_default_rounded"
+             also included for parity, unused by Porã so far). -->
+        <key type="a{sa{sv}}" name="pipelines">
+            <default> <![CDATA[
+                {
+                    'pipeline_default': {
+                        'name': <'Default'>,
+                        'effects': <[
+                            <{
+                                'type': <'native_static_gaussian_blur'>,
+                                'id': <'effect_000000000000'>,
+                                'params': <{
+                                    'radius': <30>,
+                                    'brightness': <0.6>
+                                }>
+                            }>
+                        ]>
+                    },
+                    'pipeline_default_rounded': {
+                        'name': <'Default rounded'>,
+                        'effects': <[
+                            <{
+                                'type': <'native_static_gaussian_blur'>,
+                                'id': <'effect_000000000001'>,
+                                'params': <{
+                                    'radius': <30>,
+                                    'brightness': <0.6>
+                                }>
+                            }>,
+                            <{
+                                'type': <'corner'>,
+                                'id': <'effect_000000000002'>,
+                                'params': <{
+                                    'radius': <24>
+                                }>
+                            }>
+                        ]>
+                    }
+                }
+            ]]></default>
+            <summary>A dictionary describing the built-in pipelines and their effects.</summary>
+        </key>
+        <child name="popup" schema="org.gnome.shell.extensions.pora-menu-blur.popup"/>
+        <child name="panel" schema="org.gnome.shell.extensions.pora-menu-blur.panel"/>
+        <child name="hidetopbar" schema="org.gnome.shell.extensions.pora-menu-blur.hidetopbar"/>
+        <child name="dash-to-panel" schema="org.gnome.shell.extensions.pora-menu-blur.dash-to-panel"/>
+        <child name="overview" schema="org.gnome.shell.extensions.pora-menu-blur.overview"/>
+        <child name="applications" schema="org.gnome.shell.extensions.pora-menu-blur.applications"/>
+        <child name="appfolder" schema="org.gnome.shell.extensions.pora-menu-blur.appfolder"/>
+    </schema>
+
+    <schema id="org.gnome.shell.extensions.pora-menu-blur.popup"
+        path="/org/gnome/shell/extensions/pora-menu-blur/popup/">
+        <key type="b" name="blur">
+            <default>true</default>
+            <summary>Boolean, whether to blur popup menus, notifications, switchers, and dialogs or not</summary>
+        </key>
+        <key type="i" name="sigma">
+            <default>30</default>
+            <summary>Gaussian sigma to use for the blur effect</summary>
+        </key>
+        <key type="d" name="brightness">
+            <default>0.6</default>
+            <summary>Brightness to use for the blur effect</summary>
+        </key>
+        <key type="i" name="corner-radius">
+            <default>18</default>
+            <summary>Radius for the corner rounding effect (fallback)</summary>
+        </key>
+        <key type="i" name="menu-corner-radius">
+            <default>20</default>
+            <summary>Radius for popup menu corner rounding</summary>
+        </key>
+        <key type="i" name="quick-settings-corner-radius">
+            <default>36</default>
+            <summary>Radius for quick settings and calendar corner rounding</summary>
+        </key>
+        <key type="i" name="notification-corner-radius">
+            <default>18</default>
+            <summary>Radius for notification corner rounding</summary>
+        </key>
+        <key type="i" name="osd-corner-radius">
+            <default>28</default>
+            <summary>Radius for OSD and switcher corner rounding</summary>
+        </key>
+        <key type="i" name="dialog-corner-radius">
+            <default>18</default>
+            <summary>Radius for dialog corner rounding</summary>
+        </key>
+        <key type="b" name="override-background">
+            <default>false</default>
+            <summary>Boolean, whether to override the background (Porã leaves this to shell/overrides.scss)</summary>
+        </key>
+        <key type="b" name="preserve-shell-theme">
+            <default>true</default>
+            <summary>Boolean, whether to preserve the shell theme's popup control styling</summary>
+        </key>
+        <key type="i" name="style-popup">
+            <default>3</default>
+            <summary>Enum to select the style of popup surfaces (0 transparent, 1 light, 2 dark, 3 automatic) — unused while override-background is false</summary>
+        </key>
+    </schema>
+
+    <schema id="org.gnome.shell.extensions.pora-menu-blur.panel"
+        path="/org/gnome/shell/extensions/pora-menu-blur/panel/">
+        <key type="b" name="blur">
+            <default>true</default>
+            <summary>Boolean, whether to blur the top panel or not</summary>
+        </key>
+        <key type="i" name="sigma">
+            <default>30</default>
+            <summary>Gaussian sigma to use for the blur effect</summary>
+        </key>
+        <key type="d" name="brightness">
+            <default>0.6</default>
+            <summary>Brightness to use for the blur effect</summary>
+        </key>
+        <key type="i" name="corner-radius">
+            <default>0</default>
+            <summary>Radius for the corner rounding effect (the panel spans full width, so this is 0 by default like upstream)</summary>
+        </key>
+        <key type="b" name="unblur-in-overview">
+            <default>true</default>
+            <summary>Boolean, whether to disable the panel blur when opening the overview or not</summary>
+        </key>
+        <key type="b" name="force-light-text">
+            <default>false</default>
+            <summary>Boolean, whether to force the panel to have light text</summary>
+        </key>
+        <key type="b" name="override-background">
+            <default>false</default>
+            <summary>Boolean, whether to override the background (Porã leaves this to shell/overrides.scss, which already makes #panel translucent)</summary>
+        </key>
+        <key type="i" name="style-panel">
+            <default>0</default>
+            <summary>Enum to select the style of the panel (0 transparent, 1 light, 2 dark, 3 contrasted) — unused while override-background is false</summary>
+        </key>
+        <key type="b" name="override-background-dynamically">
+            <default>false</default>
+            <summary>Boolean, whether to enable an effect when a window is close to the panel</summary>
+        </key>
+        <key type="i" name="override-background-dynamically-mode">
+            <default>1</default>
+            <summary>Enum to select the override mode (0 Blur on Window Proximity, 1 Background on Window Proximity)</summary>
+        </key>
+        <key type="b" name="gradient-panel">
+            <default>false</default>
+            <summary>Boolean, whether to enable the gradient panel effect</summary>
+        </key>
+        <key type="i" name="gradient-panel-mode">
+            <default>0</default>
+            <summary>Enum to select the gradient panel mode (0 Top, 1 Bottom)</summary>
+        </key>
+    </schema>
+
+    <schema id="org.gnome.shell.extensions.pora-menu-blur.hidetopbar"
+        path="/org/gnome/shell/extensions/pora-menu-blur/hidetopbar/">
+        <key type="b" name="compatibility">
+            <default>false</default>
+            <summary>Boolean, whether to try compatibility with hidetopbar@mathieu.bidon.ca or not</summary>
+        </key>
+    </schema>
+
+    <schema id="org.gnome.shell.extensions.pora-menu-blur.dash-to-panel"
+        path="/org/gnome/shell/extensions/pora-menu-blur/dash-to-panel/">
+        <key type="b" name="blur-original-panel">
+            <default>true</default>
+            <summary>Boolean, whether to blur the original panel (if option selected) with Dash to Panel</summary>
+        </key>
+    </schema>
+
+    <schema id="org.gnome.shell.extensions.pora-menu-blur.overview"
+        path="/org/gnome/shell/extensions/pora-menu-blur/overview/">
+        <key type="b" name="blur">
+            <default>true</default>
+            <summary>Boolean, whether to blur the Activities overview or not</summary>
+        </key>
+        <key type="s" name="pipeline">
+            <default>"pipeline_default"</default>
+            <summary>String, the name of the pipeline to use (see the root "pipelines" key)</summary>
+        </key>
+        <key type="i" name="style-components">
+            <default>1</default>
+            <summary>Enum to select the style of the components in overview (0 not styled, 1 light, 2 dark, 3 transparent)</summary>
+        </key>
+    </schema>
+
+    <!-- Not a ported component yet — see components/overview.js's workspace-
+         switch animation patch, which reads these two keys directly even
+         though applications.js itself isn't vendored. blur defaults to
+         false so that code path stays a no-op until it is. -->
+    <schema id="org.gnome.shell.extensions.pora-menu-blur.applications"
+        path="/org/gnome/shell/extensions/pora-menu-blur/applications/">
+        <key type="b" name="blur">
+            <default>false</default>
+            <summary>Boolean, whether to blur activate the blur for this component or not</summary>
+        </key>
+        <key type="as" name="blacklist">
+            <default>["Plank","com.desktop.ding", "Conky"]</default>
+            <summary>List of applications not to blur</summary>
+        </key>
+    </schema>
+
+    <schema id="org.gnome.shell.extensions.pora-menu-blur.appfolder"
+        path="/org/gnome/shell/extensions/pora-menu-blur/appfolder/">
+        <key type="b" name="blur">
+            <default>true</default>
+            <summary>Boolean, whether to blur the background behind an open app-folder dialog</summary>
+        </key>
+        <key type="i" name="sigma">
+            <default>30</default>
+            <summary>Gaussian sigma to use for the blur effect</summary>
+        </key>
+        <key type="d" name="brightness">
+            <default>0.6</default>
+            <summary>Brightness to use for the blur effect</summary>
+        </key>
+        <key type="i" name="style-dialogs">
+            <default>1</default>
+            <summary>Enum to select the style of the appfolder dialogs (0 not styled, 1 transparent, 2 light, 3 dark)</summary>
+        </key>
+    </schema>
+</schemalist>
