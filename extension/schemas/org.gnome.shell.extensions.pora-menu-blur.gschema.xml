@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Adapted from blur-my-shell's org.gnome.shell.extensions.blur-my-shell.popup
-  sub-schema (GPLv3, https://github.com/aunetx/blur-my-shell) — same key
-  names/defaults, renamed schema id/path so this doesn't collide with a real
-  Blur my Shell install. "static-blur" and "pipeline" are dropped: Porã's
-  popup component always uses dynamic native blur (see blur_surface.js).
-  override-background defaults to false since shell/overrides.scss already
-  styles .popup-menu-content's background — this extension only adds blur.
+  Adapted from blur-my-shell's own gschema (GPLv3,
+  https://github.com/aunetx/blur-my-shell) — same key names/defaults,
+  renamed schema id/path so this doesn't collide with a real Blur my Shell
+  install. override-background defaults to true (matching upstream) for
+  every component except popup: popup.js's always-dynamic blur_surface.js
+  never selects a pipeline by name, so its own "static-blur"/"pipeline"
+  keys are dropped and it keeps override-background: true too, just via
+  a fixed style-popup rather than the "automatic" theme-detection default.
+  All "style-*" enums are pinned to their "dark" value (Porã is a single
+  always-dark theme) instead of upstream's mixed defaults.
 -->
 <schemalist>
     <schema id="org.gnome.shell.extensions.pora-menu-blur"
@@ -111,16 +114,16 @@
             <summary>Radius for dialog corner rounding</summary>
         </key>
         <key type="b" name="override-background">
-            <default>false</default>
-            <summary>Boolean, whether to override the background (Porã leaves this to shell/overrides.scss)</summary>
+            <default>true</default>
+            <summary>Boolean, whether to override the background — lets popup/index.js's update_background() apply the bms-popup-background-* style classes from extension/stylesheet.css</summary>
         </key>
         <key type="b" name="preserve-shell-theme">
-            <default>true</default>
-            <summary>Boolean, whether to preserve the shell theme's popup control styling</summary>
+            <default>false</default>
+            <summary>Boolean, whether to preserve the shell theme's popup control styling — false selects the bms-popup-background-* class set</summary>
         </key>
         <key type="i" name="style-popup">
-            <default>3</default>
-            <summary>Enum to select the style of popup surfaces (0 transparent, 1 light, 2 dark, 3 automatic) — unused while override-background is false</summary>
+            <default>2</default>
+            <summary>Enum to select the style of popup surfaces (0 transparent, 1 light, 2 dark, 3 automatic) — pinned to dark rather than upstream's "automatic" Yaru-detection default, which doesn't know about Porã</summary>
         </key>
     </schema>
 
@@ -129,6 +132,14 @@
         <key type="b" name="blur">
             <default>true</default>
             <summary>Boolean, whether to blur the top panel or not</summary>
+        </key>
+        <key type="b" name="static-blur">
+            <default>true</default>
+            <summary>Boolean, whether to use a static or dynamic blur for the panel — true (upstream's own default) uses the real Pipeline + Meta.BackgroundGroup path in blur_panel(), matching how overview.js already blurs</summary>
+        </key>
+        <key type="s" name="pipeline">
+            <default>"pipeline_default"</default>
+            <summary>String, the name of the pipeline to use (see the root "pipelines" key) — only read when static-blur is true</summary>
         </key>
         <key type="i" name="sigma">
             <default>30</default>
@@ -147,16 +158,16 @@
             <summary>Boolean, whether to disable the panel blur when opening the overview or not</summary>
         </key>
         <key type="b" name="force-light-text">
-            <default>false</default>
-            <summary>Boolean, whether to force the panel to have light text</summary>
+            <default>true</default>
+            <summary>Boolean, whether to force the panel to have light text — toggles the panel-light-text style class from extension/stylesheet.css, replacing Porã's own #panel color rule</summary>
         </key>
         <key type="b" name="override-background">
-            <default>false</default>
-            <summary>Boolean, whether to override the background (Porã leaves this to shell/overrides.scss, which already makes #panel translucent)</summary>
+            <default>true</default>
+            <summary>Boolean, whether to override the background — lets set_should_override_panel() apply the transparent/light/dark/contrasted-panel style classes from extension/stylesheet.css</summary>
         </key>
         <key type="i" name="style-panel">
-            <default>0</default>
-            <summary>Enum to select the style of the panel (0 transparent, 1 light, 2 dark, 3 contrasted) — unused while override-background is false</summary>
+            <default>2</default>
+            <summary>Enum to select the style of the panel (0 transparent, 1 light, 2 dark, 3 contrasted) — pinned to dark, matching the rest of Porã's glass look</summary>
         </key>
         <key type="b" name="override-background-dynamically">
             <default>false</default>
@@ -203,8 +214,8 @@
             <summary>String, the name of the pipeline to use (see the root "pipelines" key)</summary>
         </key>
         <key type="i" name="style-components">
-            <default>1</default>
-            <summary>Enum to select the style of the components in overview (0 not styled, 1 light, 2 dark, 3 transparent)</summary>
+            <default>2</default>
+            <summary>Enum to select the style of the components in overview (0 not styled, 1 light, 2 dark, 3 transparent) — pinned to dark rather than upstream's default of light</summary>
         </key>
     </schema>
 

@@ -14,6 +14,9 @@ echo "== Building icon accents =="
 echo "== Building shell variants =="
 "$ROOT/shell/build.sh"
 
+echo "== Building extension stylesheet =="
+"$ROOT/extension/build-stylesheet.sh"
+
 echo "== Installing icons =="
 mkdir -p "$ICONS_DIR"
 rm -rf "$ICONS_DIR/Pora"

@@ -6,13 +6,8 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import { PaintSignals } from '../conveniences/paint_signals.js';
 import * as utils from '../conveniences/utils.js';
 
+import { Pipeline } from '../conveniences/pipeline.js';
 import { DummyPipeline } from '../conveniences/dummy_pipeline.js';
-// Porã: the real Pipeline (../conveniences/pipeline.js) and the "static
-// blur" mode it backs are not ported — same reasoning as popup's
-// static_actor.js (see NOTICE.md). Upstream defaults panel to static blur
-// (a fixed-position bar suits a pre-baked snapshot), but dynamic blur
-// (already proven working for popups) tracks the panel's geometry fine
-// too, at the cost of resampling every frame instead of once.
 
 const DASH_TO_PANEL_UUID = 'dash-to-panel@jderose9.github.com';
 const PANEL_STYLES = [
@@ -32,11 +27,15 @@ let isMainPanelAlive = true;
 Main.panel.connect('destroy', () => isMainPanelAlive = false);
 
 export const PanelBlur = class PanelBlur {
-    constructor(connections, settings, effects_manager) {
+    // Porã: pipelines_manager is constructor-injected rather than fetched
+    // via upstream's global.blur_my_shell._pipelines_manager (our
+    // extension.js doesn't set that global) — same fix as OverviewBlur.
+    constructor(connections, settings, effects_manager, pipelines_manager) {
         this.connections = connections;
         this.window_signal_ids = new Map();
         this.settings = settings;
         this.effects_manager = effects_manager;
+        this.pipelines_manager = pipelines_manager;
         this.actors_list = [];
         this.queued_updates = new Set();
         this.enabled = false;
@@ -216,13 +215,28 @@ export const PanelBlur = class PanelBlur {
         );
 
         let background, bg_manager;
-        let static_blur = false; // Porã: always dynamic — see the import comment above.
+        let static_blur = this.settings.panel.STATIC_BLUR;
         let pipeline; // Hoist the pipeline variable so our proxy can access it
 
-        pipeline = new DummyPipeline(this.effects_manager, this.settings.panel);
-        [background, bg_manager] = pipeline.create_background_with_effect(
-            background_group, 'bms-panel-blurred-widget'
-        );
+        if (static_blur) {
+            let bg_manager_list = [];
+            pipeline = new Pipeline(
+                this.effects_manager,
+                this.pipelines_manager,
+                this.settings.panel.PIPELINE
+            );
+            background = pipeline.create_background_with_effects(
+                monitor.index, bg_manager_list,
+                background_group, 'bms-panel-blurred-widget'
+            );
+            bg_manager = bg_manager_list[0];
+        }
+        else {
+            pipeline = new DummyPipeline(this.effects_manager, this.settings.panel);
+            [background, bg_manager] = pipeline.create_background_with_effect(
+                background_group, 'bms-panel-blurred-widget'
+            );
+        }
 
         let paint_signals = new PaintSignals(this.connections);
 

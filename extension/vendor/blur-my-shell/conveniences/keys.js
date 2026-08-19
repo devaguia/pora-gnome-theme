@@ -1,7 +1,9 @@
-// Trimmed for Porã: only the "general" + "popup" bundles blur-my-shell
-// defines, matching schemas/org.gnome.shell.extensions.pora-menu-blur.gschema.xml.
-// "static-blur" and "pipeline" are dropped — blur_surface.js (adapted) always
-// takes the dynamic-blur path, and never selects a pipeline by name.
+// Matches schemas/org.gnome.shell.extensions.pora-menu-blur.gschema.xml.
+// popup's "static-blur"/"pipeline" are still dropped — blur_surface.js
+// (adapted) always takes the dynamic-blur path there, and never selects a
+// pipeline by name. panel's ARE kept (see the panel bundle below): panel.js
+// reverted to upstream's real static-by-default behavior, reusing the same
+// Pipeline/PipelinesManager infra overview.js already needed.
 // "hacks-level" is kept even though we don't do the level-2 "restart on
 // change" upstream does: blur_surface.js's connect_repaints() only runs
 // when HACKS_LEVEL === 1, and without it the blur can go stale/flash black
@@ -37,12 +39,13 @@ export const KEYS = [
         ]
     },
     {
-        // "static-blur", "pipeline", "customize", "color", "noise-amount",
-        // "noise-lightness" dropped — panel.js (adapted) always takes the
-        // dynamic-blur path via DummyPipeline, which only reads sigma,
-        // brightness and corner-radius.
+        // "customize", "color", "noise-amount", "noise-lightness" dropped —
+        // both the static (Pipeline) and dynamic (DummyPipeline) paths only
+        // ever read sigma/brightness/corner-radius, never those.
         component: "panel", schemas: [
             { type: Type.B, name: "blur" },
+            { type: Type.B, name: "static-blur" },
+            { type: Type.S, name: "pipeline" },
             { type: Type.I, name: "sigma" },
             { type: Type.D, name: "brightness" },
             { type: Type.I, name: "corner-radius" },

@@ -35,7 +35,8 @@ export default class PoraMenuBlurExtension extends Extension {
         this._panel = new PanelBlur(
             new Connections(),
             this._settings,
-            this._effects_manager
+            this._effects_manager,
+            this._pipelines_manager
         );
         this._panel.enable();
 

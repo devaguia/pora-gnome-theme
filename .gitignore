@@ -3,4 +3,5 @@
 *.gresource
 *.shell-extension.zip
 /extension/schemas/gschemas.compiled
+/extension/stylesheet.css
 .claude/

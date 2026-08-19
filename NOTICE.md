@@ -28,10 +28,12 @@ GNU Lesser General Public License v2.1 (full text preserved in
 Inc. and the GNOME Project — source at
 [gitlab.gnome.org/GNOME/gnome-shell](https://gitlab.gnome.org/GNOME/gnome-shell).
 
-`shell/overrides.scss` is Porã's own Sass layer, compiled and appended after the vendored dark
-base by `shell/build.sh` to produce the single `Pora` theme (`gnome-shell-light.css` is
-vendored for reference but not currently built — Porã is one always-dark glass theme, not a
-light+dark pair).
+`shell/overrides.scss` is compiled and appended after the vendored dark base by
+`shell/build.sh` to produce the single `Pora` theme (`gnome-shell-light.css` is vendored for
+reference but not currently built — Porã is one always-dark glass theme, not a light+dark
+pair). It's intentionally near-empty: the glass/blur look used to live here as hand-written
+overrides, but now comes from `extension/` instead — see below — matching how upstream itself
+ships zero theme changes and does everything from the extension side.
 
 ## Companion extension
 
@@ -54,17 +56,30 @@ blur actor in `blur_surface.js`'s `attach_corner_effect()`, ported from
 because `Shell.BlurEffect` has no `corner-radius` property on this GNOME/Mutter build — the
 panel doesn't need it, it's square-cornered by default upstream too). Trimmed out: the GTK4
 preferences UI, the D-Bus cross-extension API, the rest of the custom shader-pipeline system
-(noise/color/pixelize/refraction — used for effects beyond plain blur), and the "static blur"
-mode (`components/popup/static_actor.js`, and panel's own static path in `blur_panel()`) —
-Porã's port always uses dynamic background blur, for both components, unlike upstream which
-defaults the panel to static blur. The gschema
-(`extension/schemas/org.gnome.shell.extensions.pora-menu-blur.gschema.xml`) mirrors
-upstream's `popup`/`panel`/`hidetopbar`/`dash-to-panel` sub-schema keys/defaults under Porã's
-own schema id so it can't collide with a real Blur my Shell install (`override-background` on
-both `popup` and `panel` defaults to `false`, since `shell/overrides.scss` already makes both
-translucent — this extension only adds the blur behind them); it also keeps the
-`hacks-level` key (default `1`) since `blur_surface.js`/`panel.js` only connect
-repaint-on-paint tracking at that level.
+(noise/color/pixelize/refraction — used for effects beyond plain blur), and popup's own
+"static blur" mode (`components/popup/static_actor.js`) — popup's blur always uses the
+dynamic `BACKGROUND`-mode path. **Panel does not follow that pattern**: it was initially
+forced to dynamic too, but was reverted to upstream's real default (`static-blur: true`),
+reusing the same `Pipeline`/`PipelinesManager` infrastructure `overview.js` already needed —
+see below.
+
+`extension/stylesheet.css` (built by `extension/build-stylesheet.sh` from
+`extension/vendor/blur-my-shell/styles/*.css`, git-ignored like the other build outputs) is a
+verbatim concatenation of upstream's `src/styles/panel.css`, `panel-light-text.css`,
+`overview.css`, `appfolders.css`, and `popup/{base,dark,light,transparent,menu-items}.css`.
+GNOME Shell auto-loads a file named exactly `stylesheet.css` from an enabled extension's root
+directory, applying it independently of whatever Shell theme is active — this is how upstream
+itself styles things (translucent `dark-panel`/`bms-popup-background-dark`/
+`overview-components-dark` etc.), and Porã now does the exact same thing instead of
+hand-written selector overrides in `shell/overrides.scss`. The gschema
+(`extension/schemas/org.gnome.shell.extensions.pora-menu-blur.gschema.xml`) mirrors upstream's
+`popup`/`panel`/`hidetopbar`/`dash-to-panel`/`overview`/`appfolder` sub-schema keys/defaults
+under Porã's own schema id so it can't collide with a real Blur my Shell install, with every
+`override-background`-style toggle set to `true` (matching upstream) so the components
+actually apply those style classes, and every `style-*` enum pinned to its "dark" value
+(Porã is a single always-dark theme, not upstream's mixed light/dark/transparent defaults).
+It also keeps the `hacks-level` key (default `1`) since `blur_surface.js`/`panel.js` only
+connect repaint-on-paint tracking at that level.
 
 Four GObject type names upstream registers (`NativeStaticBlurEffect`/`NativeDynamicBlurEffect`/
 `CornerEffect` in `effects/`, `BmsPaintCallbackEffect` in `conveniences/paint_signals.js`) are
@@ -82,9 +97,12 @@ actor — this is *why* overview blur only ever shows the wallpaper, by design, 
 windows: `Background.BackgroundManager` renders the desktop background specifically, nothing
 else). Upstream fetches the pipelines manager via a `global.blur_my_shell._pipelines_manager`
 global its own `extension.js` sets; ours doesn't set that global, so it's passed into
-`OverviewBlur`'s constructor directly instead. The `pipelines` key (general, root schema) is
-copied verbatim from upstream's default, since `pipeline.js` expects its two built-in entries
-(`pipeline_default`, `pipeline_default_rounded`) to exist. `overview.js` also reads
+`OverviewBlur`'s constructor directly instead — `PanelBlur`'s constructor now takes the same
+extra `pipelines_manager` argument, for the same reason, now that its own static-blur path
+(`blur_panel()`'s `if (static_blur) { pipeline = new Pipeline(...) ... }` branch) is restored
+rather than forced off. The `pipelines` key (general, root schema) is copied verbatim from
+upstream's default, since `pipeline.js` expects its two built-in entries (`pipeline_default`,
+`pipeline_default_rounded`) to exist. `overview.js` also reads
 `settings.applications.BLUR`/`.BLACKLIST` directly (for its workspace-switch patch) even though
 `components/applications.js` itself isn't ported yet — the `applications` schema exists just to
 satisfy that read, defaulting `blur` to `false` (upstream's own default) so the code path is a
@@ -97,9 +115,9 @@ component it doesn't use `Pipeline`/`DummyPipeline` at all: it applies a plain
 dialog's own `_zoomAndFadeIn`/`_zoomAndFadeOut` open/close animation methods to animate the
 blur radius/brightness in step. Its `style-dialogs` default (`1`, "transparent") makes the
 dialog's own background fully transparent — both via a direct `set_background_color()` call
-and the `appfolder-dialogs-transparent` CSS class, adapted verbatim into `shell/overrides.scss`
-from upstream's `src/styles/appfolders.css` — so the blur effect is the only visual treatment,
-not stacked under Porã's own glass tint.
+and the `appfolder-dialogs-transparent` CSS class (from the vendored `appfolders.css`, part of
+`extension/stylesheet.css` — see above) — so the blur effect is the only visual treatment,
+not stacked under any additional tint.
 
 `extension/extension.js` is Porã's own thin orchestrator wiring the vendored `PopupBlur`,
 `PanelBlur`, `OverviewBlur` and `AppFoldersBlur` components up.

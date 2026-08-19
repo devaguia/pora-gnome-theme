@@ -11,11 +11,11 @@ Yellow, Orange, Red, Pink, Purple, Slate).
 
 - **GNOME Shell theme** (`shell/`) — a single `Pora` theme, built directly on GNOME's own
   Adwaita dark shell stylesheet (vendored from the installed `gnome-shell` package, see
-  `shell/vendor/`), with `shell/overrides.scss` layered on top: white top-bar text, and
-  translucent "glass" backgrounds on the top bar's dropdown panels (quick settings,
-  calendar/notifications, app menus). Since GNOME Shell resolves `-st-accent-color` at
-  runtime from `org.gnome.desktop.interface accent-color`, the theme automatically follows
-  whichever system accent you pick in Settings — no per-accent Shell builds needed.
+  `shell/vendor/`), with `shell/overrides.scss` left nearly empty on top — the glass/blur
+  look is entirely provided by `extension/` now (see below), not by the theme. Since GNOME
+  Shell resolves `-st-accent-color` at runtime from `org.gnome.desktop.interface
+  accent-color`, the theme automatically follows whichever system accent you pick in
+  Settings — no per-accent Shell builds needed.
 - **Icon theme** (`icons/`) — a rebranded fork of [Hatter](https://github.com/Mibea/Hatter),
   with 8 additional accent overlays recoloring folders and a curated set of app icons that
   use the accent color as their own brand color (Blue is the default/base set). Icons need
@@ -36,10 +36,19 @@ actors, and the popular [Blur my Shell](https://extensions.gnome.org/extension/3
 extension's packaged release doesn't cover quick settings/calendar-style dropdown menus
 (only the top bar strip, overview, dash, and a few others) — so a translucent-only CSS panel
 is as far as CSS alone can go. `extension/` closes that gap using blur-my-shell's own proven
-approach: a tracked blur actor sits behind the panel and each menu
-(`Shell.BlurEffect`/`gi://Blur`, `mode: BACKGROUND`), so the desktop behind them is genuinely
-blurred, with `shell/overrides.scss`'s translucent tint sitting on top for the glass look.
-Independent of Blur my Shell — install both, or just this one.
+approach, faithfully — not just the blur mechanism, but the whole styling architecture:
+
+- A tracked blur actor sits behind the panel and each menu (`Shell.BlurEffect`/`gi://Blur`).
+  Panel uses upstream's real default, *static* blur (`Meta.BackgroundGroup` mirroring the
+  desktop background via the same `Pipeline`/`PipelinesManager` machinery `overview.js`
+  uses); popup menus use *dynamic* `BACKGROUND`-mode blur (see the known limitation below for
+  why that distinction matters).
+- The translucent "glass" tint is **not** a Porã theme override — it's
+  `extension/stylesheet.css` (built from vendored `src/styles/*.css`), toggled onto the
+  relevant actors by the components themselves (`dark-panel`, `bms-popup-background-dark`,
+  `overview-components-dark`, etc.), exactly like upstream. This is why `shell/overrides.scss`
+  is nearly empty: the look works even against stock Adwaita, same as a real Blur my Shell
+  install would.
 
 This is built on a semi-private Shell API (stable since ~GNOME 42, but not a public
 extension API contract), so a future GNOME release could change its behavior.
@@ -96,8 +105,9 @@ This builds everything and copies it into `~/.themes/`, `~/.local/share/icons/`,
 ## Build only
 
 ```sh
-./icons/build.sh   # generates icons/build/Pora-<Accent>/
-./shell/build.sh   # generates shell/build/Pora/
+./icons/build.sh                 # generates icons/build/Pora-<Accent>/
+./shell/build.sh                 # generates shell/build/Pora/
+./extension/build-stylesheet.sh  # generates extension/stylesheet.css
 ```
 
 Both are regenerated deterministically from source — `icons/build/` and `shell/build/` are

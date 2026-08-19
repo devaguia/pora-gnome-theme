@@ -333,10 +333,8 @@ export const PopupBlurSurface = class PopupBlurSurface {
     }
 
     show_actors() {
-        try {
-            if (!this.is_owned_actor_destroyed())
-                this.actor?.show?.();
-        } catch (e) { }
+        if (!this.is_owned_actor_destroyed())
+            this.actor?.show?.();
     }
 
     hide_actors() {

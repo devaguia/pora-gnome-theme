@@ -3,129 +3,20 @@
 // this file's compiled output after the base stylesheet so these rules
 // win in the cascade (same specificity, later source order).
 //
-// Note on "blur": St/Clutter CSS has no backdrop-filter-style blur for
-// arbitrary actors — real blur is added by the companion "Porã Menu Blur"
-// extension (extension/), which inserts a blurred actor *behind* the panel
-// and each popup. This stylesheet just makes their own backgrounds
-// translucent so that blur actually shows through instead of being
-// covered up by an opaque background.
-
-// Matches blur-my-shell's own ".*-dark" preset (src/styles/*.css, e.g.
-// `.dark-dash .dash-background { background-color: rgba(100, 100, 100,
-// 0.35) !important; }`) rather than an arbitrary choice — confirmed by
-// checking the live gsettings values of the real Blur my Shell install
-// (sigma/brightness turned out identical to ours already; the visual gap
-// reported was this overlay being too dark/opaque, muting the blur under
-// it). Low alpha + neutral gray (not near-black) is what lets the
-// blurred, tinted wallpaper read as vivid instead of flat.
-$glass_bg: rgba(100, 100, 100, 0.35);
-$glass_hover_bg: rgba(120, 120, 120, 0.45);
-$glass_border: rgba(255, 255, 255, 0.12);
-
-// Top bar: translucent (so extension/components/panel.js's blur actor
-// shows through) + white text.
-#panel {
-  background-color: $glass_bg;
-}
-
-#panel,
-#panel .panel-button,
-#panel .system-status-icon,
-#panel .clock {
-  color: #ffffff;
-}
-
-// Top bar dropdown "windows" (quick settings, calendar/notifications, app
-// menus, etc.) all render through .popup-menu-content — translucent glass
-// background + white text.
-.popup-menu-content,
-.candidate-popup-content {
-  background-color: $glass_bg;
-  border-color: $glass_border;
-  color: #ffffff;
-}
-
-// Activities overview: search box + app-folder tiles — both have an
-// opaque background-color in the base stylesheet, which hides
-// extension/components/overview.js's blurred-wallpaper actor sitting
-// behind the whole overview. (Upstream would normally add an
-// "overview-components-light/dark" style class backed by its own
-// src/styles/, which we don't vendor — doing it here instead keeps CSS
-// styling in one place, consistent with #panel/.popup-menu-content above.)
-.search-entry,
-.app-folder {
-  background-color: $glass_bg;
-}
-
-// .app-folder's own :hover/:focus/etc. are covered by the shared grid-tile
-// block further below; .search-entry needs its own since it isn't a grid
-// tile.
-.search-entry {
-  &:hover,
-  &:focus,
-  &:insensitive {
-    background-color: $glass_hover_bg;
-  }
-}
-
-// Overview dash (bottom favorites bar) — same reasoning as above, opaque
-// by default (#38383b) in the base stylesheet.
-#dash .dash-background {
-  background-color: $glass_bg;
-}
-
-// Each individual dash icon's own wrapper has its own opaque #38383b
-// background too, separate from .dash-background above — every icon shows
-// a solid box even at rest, not just on hover. The base rule
-// (#dash .dash-item-container .show-apps .overview-icon, and its :hover/
-// :focus/:active variants — 1 ID + 3 classes) is MORE specific than a
-// plain `#dash .overview-icon` (1 ID + 1 class), so it wins regardless of
-// source order without !important — confirmed the hard way (shipped
-// without !important first, dash icons stayed opaque).
-#dash .overview-icon {
-  background-color: transparent !important;
-
-  &:hover,
-  &:focus,
-  &:active,
-  &:checked {
-    background-color: $glass_hover_bg !important;
-  }
-}
-
-// The app-folder-dialog itself (.app-folder-dialog, opaque #38383b by
-// default) is deliberately NOT tinted here: extension/components/appfolders.js
-// makes it fully transparent instead (both via a direct
-// set_background_color(transparent) call and by toggling this exact style
-// class upstream defines, adapted verbatim from src/styles/appfolders.css)
-// so its own Shell.BlurEffect + brightness dimming is the only treatment —
-// stacking our glass tint on top would just double-darken it.
-.appfolder-dialogs-transparent {
-  background-color: rgba(0, 0, 0, 0);
-  border: none;
-  box-shadow: none;
-}
-
-.appfolder-dialogs-transparent .folder-name-entry {
-  color: white;
-  background-color: rgba(0, 0, 0, 0);
-  border: 0;
-  box-shadow: none;
-}
-
-// :hover/:active/:selected/:highlighted/:checked states on grid tiles are
-// solid st-lighten()/st-mix() colors in the base stylesheet (no alpha at
-// all), so they read as flat/opaque even after the rules above translucize
-// the resting state.
-.overview-tile,
-.grid-search-result,
-.app-folder {
-  &:hover,
-  &:focus,
-  &:active,
-  &:selected,
-  &:highlighted,
-  &:checked {
-    background-color: $glass_hover_bg;
-  }
-}
+// This file is intentionally near-empty: the glass/blur visual treatment
+// (translucent panel/popup/search-entry/dash-icon backgrounds, white panel
+// text, etc.) used to live here as ad-hoc selector overrides, but that
+// diverged from how blur-my-shell actually does it — and caused real bugs
+// along the way (CSS specificity losses, invalid values) that upstream's
+// own approach doesn't have. It's now handled the same way upstream does
+// it: extension/stylesheet.css (vendored from blur-my-shell's src/styles/)
+// defines style classes like "dark-panel"/"bms-popup-background-dark"/
+// "overview-components-dark", and the extension's ported components
+// (panel.js, popup/index.js, overview.js) toggle those classes based on
+// gschema defaults pinned to "dark" — see NOTICE.md. This means the glass
+// look is entirely an extension feature now, same as upstream: it applies
+// even against stock Adwaita, no theme changes required.
+//
+// Nothing Porã-specific needs to live here right now. Add rules here only
+// for things genuinely outside the extension's own styling (e.g. a purely
+// cosmetic tweak that has no blur-my-shell equivalent).
