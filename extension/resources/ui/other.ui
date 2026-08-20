@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface domain="pora-menu-blur@aguia.dev">
+  <template class="PoraOtherPrefs" parent="AdwPreferencesPage">
+    <property name="name">other</property>
+    <property name="title" translatable="yes">Other</property>
+
+    <child>
+      <object class="AdwPreferencesGroup">
+        <property name="title" translatable="yes">Debug</property>
+
+        <child>
+          <object class="AdwActionRow">
+            <property name="title" translatable="yes">Debug logging</property>
+            <property name="subtitle" translatable="yes">Makes the extension verbose in the system journal — activate when you need to report an issue.</property>
+            <property name="activatable-widget">debug</property>
+            <child>
+              <object class="GtkSwitch" id="debug">
+                <property name="valign">center</property>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+
+    <child>
+      <object class="AdwPreferencesGroup">
+        <property name="title" translatable="yes">Reset preferences</property>
+        <property name="description" translatable="yes">Resets all Porã Menu Blur settings to their defaults, irreversibly.</property>
+        <property name="header-suffix">
+          <object class="GtkButton" id="reset">
+            <property name="halign">start</property>
+            <property name="valign">center</property>
+            <property name="label" translatable="yes">Reset</property>
+            <style>
+              <class name="destructive-action" />
+            </style>
+          </object>
+        </property>
+      </object>
+    </child>
+  </template>
+</interface>

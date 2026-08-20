@@ -73,7 +73,17 @@ specifically — by design it only ever shows the wallpaper, never other windows
 overview blur. Actually capturing window content behind a popup would need a different
 technique entirely (unexplored).
 
-Tuning knobs (blur radius/brightness/corner radii) live in
+Every tuning knob (blur sigma/brightness, corner radii, override-background style, etc.) is
+also reachable through a real settings UI — Porã Menu Blur's own preferences window, ported
+from blur-my-shell's own `Adw.PreferencesWindow` (see NOTICE.md for exactly what was kept vs.
+trimmed):
+
+```sh
+gnome-extensions prefs pora-menu-blur@aguia.dev
+```
+
+or via the gear icon next to Porã Menu Blur in the Extensions app. Defaults (used the first
+time, and by the preferences window's "Reset" button) live in
 `extension/schemas/org.gnome.shell.extensions.pora-menu-blur.gschema.xml` — change the
 `<default>` values and re-run `glib-compile-schemas extension/schemas/`.
 

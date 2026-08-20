@@ -122,6 +122,40 @@ not stacked under any additional tint.
 `extension/extension.js` is Porã's own thin orchestrator wiring the vendored `PopupBlur`,
 `PanelBlur`, `OverviewBlur` and `AppFoldersBlur` components up.
 
+### Preferences UI
+
+`extension/prefs.js` + `extension/preferences/*.js` + `extension/resources/ui/*.ui` are
+adapted from upstream's own `src/prefs.js` + `src/preferences/*.js` + `resources/ui/*.ui`
+(GPLv3): a page per ported component (Panel, Popups, Overview — with app-folder blur folded
+in, matching upstream — and a small Other page), each a GtkBuilder-templated
+`Adw.PreferencesPage` binding its widgets straight to the matching gschema keys via
+`Gio.Settings.bind()`, reusing the same `Settings`/`KEYS` wrapper the runtime components
+already depend on. `GTypeName`s get the same `Pora` prefix as every other vendored GObject
+class in this project (precautionary — each `gnome-extensions prefs` invocation runs in its
+own process, so there's no real collision risk here unlike the runtime effects, which do
+share the single Shell process with a real Blur my Shell install).
+
+Deliberately not ported, because the underlying component isn't ported either: the
+**Pipelines** page (upstream's custom shader-chain editor — noise/color/pixelize/refraction;
+Porã only ever uses the built-in `pipeline_default`, so every page also drops the embedded
+"choose which pipeline" row upstream shows in static-blur mode), the **Dash** page
+(dash-to-dock blur), and the **Applications** page (per-window blur list). The **Other**
+page is trimmed to just the `debug` switch and a reset-to-defaults button — upstream's
+lockscreen/screenshot/window-list/coverflow-alt-tab rows have no corresponding component
+here, and the `hacks-level` dropdown is left unexposed on purpose: `blur_surface.js`'s
+`connect_repaints()` is coupled to the exact value `1` (see the `keys.js` comment above),
+and letting someone pick `0`/`2` blind, with none of upstream's own explanation of what
+those levels do, risks silently breaking popup blur. It's still reachable via
+`gsettings`/`dconf-editor` for advanced troubleshooting.
+
+The Panel page also drops the corner-radius row entirely: unlike popup's `blur_surface.js`,
+`panel.js` never chains a `CornerEffect` onto its blurred actor (the panel gschema's
+`corner-radius` key exists but nothing reads it), so showing a control that does nothing
+would be misleading. Popup's corner-radius rows, by contrast, are never gated behind
+upstream's own "install the GNOME Rounded Blur library" notice — Porã's `CornerEffect` port
+works unconditionally, with no external Mutter patch required (see the "Companion extension"
+section above).
+
 ## Name
 
 "Porã" (also written Pora) means "beautiful"/"pretty" in Tupi-Guarani, one of the major
